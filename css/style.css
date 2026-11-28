@@ -95,7 +95,13 @@ label.check { display: flex; align-items: center; gap: .45rem; font-size: .95rem
 .feedback.ok { border-color: var(--good); } .feedback.no { border-color: var(--bad); }
 .fb-h { font-weight: 700; margin-bottom: .4rem; } .feedback.ok .fb-h { color: var(--good); } .feedback.no .fb-h { color: var(--bad); }
 .feedback h4 { margin: .6rem 0 .3rem; font-size: .95rem; }
-.steps { margin: .2rem 0; padding-left: 1.3rem; } .steps li { margin: .2rem 0; }
+.steps { list-style: none; counter-reset: step; padding-left: 0; margin: .3rem 0; }
+.steps li { counter-increment: step; position: relative; padding: .5rem 0 .5rem 4.4rem; border-bottom: 1px dashed var(--line); line-height: 1.6; }
+.steps li:last-child { border-bottom: none; }
+.steps li::before { content: "Step " counter(step); position: absolute; left: 0; top: .6rem; font-size: .7rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: .1rem .5rem; white-space: nowrap; }
+.fb-final { margin: .7rem 0 0; padding: .55rem .85rem; border-radius: 10px; background: var(--good-soft); }
+.fb-watch { border-left: 3px solid var(--ok); padding-left: .85rem; } .fb-watch h4 { color: var(--ok); } .fb-watch p { margin: .25rem 0; }
+@media (max-width: 520px) { .steps li { padding-left: 0; padding-top: 1.9rem; } .steps li::before { top: .45rem; } }
 .trap { color: var(--ok); font-size: .92rem; } .feedback details { margin-top: .6rem; } summary { cursor: pointer; font-weight: 600; }
 .palette .pal-h { display: flex; justify-content: space-between; margin-bottom: .5rem; flex-wrap: wrap; gap: .5rem; }
 .pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.3rem, 1fr)); gap: .3rem; }

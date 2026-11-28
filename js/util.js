@@ -26,6 +26,13 @@ function sgnTerm(c, v, first) { // pretty print a term like + 3x / − 2x
   if (first) return (c < 0 ? '−' : '') + body;
   return (c < 0 ? ' − ' : ' + ') + body;
 }
+// Question identity: visible text + choices, ignoring SVG internals (random ids) and markup
+function textOf(h) { return String(h).replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
+function contentKey(topic, q, choices) {
+  let c = choices.map(textOf);
+  if (c.every(x => !x)) c = choices.map(x => String(x).replace(/qc\d+_\d+/g, '')); // picture-only choices: the drawings identify the question
+  return topic + '|' + textOf(q) + '|' + c.sort().join('¦');
+}
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 // numeric distractors near an answer
@@ -68,7 +75,7 @@ function mc(topic, q, ans, wrongs, explain, extra = {}) {
   const t = TOPIC_BY_ID[topic];
   return {
     uid: 'q' + (++_qid) + '_' + Date.now().toString(36),
-    key: extra.key || (topic + '|' + q),
+    key: extra.key || contentKey(topic, q, choices),
     topic, sec: t ? t.sec : '?', q, choices, answer: choices.indexOf(String(ans)), explain,
     passage: extra.passage || null, passageId: extra.passageId || null,
     html: !!extra.html, lvl: extra.lvl || 0,

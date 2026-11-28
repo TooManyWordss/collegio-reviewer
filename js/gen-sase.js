@@ -85,7 +85,7 @@ addGen('argument', () => {
   const seq = [0, 1, 2, 3, 4].map(k => idx.indexOf(k) + 1), ans = seq.join('-');
   return mc('argument', `Choose the correct sequence of sentences that will make the paragraph organized and logical.${numbered(shown)}`, ans, orderWrongs(seq),
     steps(`The topic sentence comes first: (${seq[0]}) “${para[0]}”`, 'Follow the transition words and pronouns (first/next/then, this, they, however, therefore) to link each sentence to the one before it',
-      `Order: <b>${ans}</b>`), { lvl: 2 });
+      `Order: <b>${ans}</b>`), { lvl: 2, key: 'order|' + para[0] });
 });
 
 // ═════════ FILIPINO: paragraph and word ordering
@@ -105,12 +105,12 @@ addGen('fil_pangungusap',
   () => { const para = R.pick(JUMBLE_FIL), idx = R.shuffle([0, 1, 2, 3, 4]), shown = idx.map(i => para[i]);
     const seq = [0, 1, 2, 3, 4].map(k => idx.indexOf(k) + 1), ans = seq.join('-');
     return mc('fil_pangungusap', `Piliin ang wastong pagkakasunod-sunod ng mga pangungusap upang makabuo ng maayos na talata.${numbered(shown)}`, ans, orderWrongs(seq),
-      steps(`Unahin ang pangungusap na nagpapakilala ng paksa: (${seq[0]})`, 'Sundan ang mga pananda gaya ng una, pagkatapos, halimbawa, kaya', `Sagot: <b>${ans}</b>`), { lvl: 2 }); },
+      steps(`Unahin ang pangungusap na nagpapakilala ng paksa: (${seq[0]})`, 'Sundan ang mga pananda gaya ng una, pagkatapos, halimbawa, kaya', `Sagot: <b>${ans}</b>`), { lvl: 2, key: 'order|' + para[0] }); },
   () => { const s = R.pick(WORDS_FIL), idx = R.shuffle(s.map((_, i) => i));
     const shown = idx.map((i, k) => `<span class="sase-word"><u>${s[i].toLowerCase()}</u><small>${k + 1}</small></span>`).join(' ');
     const seq = s.map((_, k) => idx.indexOf(k) + 1), ans = seq.join('-');
     return mc('fil_pangungusap', `Ayusin ang mga sumusunod na salita upang makabuo ng makabuluhang pangungusap.<div class="sase-words">${shown}</div>`, ans, orderWrongs(seq),
-      steps('Hanapin ang paksa (“ang …”) at ang panaguri; ang “ay” ang nag-uugnay sa kanila sa karaniwang ayos', `Pangungusap: <b>${s.join(' ')}.</b>`, `Sagot: <b>${ans}</b>`), { lvl: 1 }); },
+      steps('Hanapin ang paksa (“ang …”) at ang panaguri; ang “ay” ang nag-uugnay sa kanila sa karaniwang ayos', `Pangungusap: <b>${s.join(' ')}.</b>`, `Sagot: <b>${ans}</b>`), { lvl: 1, key: 'words|' + s.join(' ') }); },
 );
 
 // ═════════ MATH: I / II / III combination items
@@ -164,8 +164,8 @@ addGen('angles', () => {
     ['Point A lies on which lines?', `${H} and ${Q}`, [`${H} only`, `${Q} only`, `${P} and ${Q}`], [`A is where line ${Q} crosses line ${H}`, `So A is on <b>${H} and ${Q}</b>`]],
     [`How many lines can be drawn through point A perpendicular to line ${H}?`, '1', ['0', '2', 'Infinitely many'], ['In a plane, exactly one perpendicular passes through a given point on a line', 'Answer: <b>1</b>']],
   ];
-  const [q, a, w, e] = R.pick(qs);
-  return lastChoice(FIG('angles', `Use the figure. ${q}${fig}`, a, w, steps(...e), 1), 'Infinitely many');
+  const qi = R.int(0, qs.length - 1), [q, a, w, e] = qs[qi];
+  return lastChoice(FIG('angles', `Use the figure. ${q}${fig}`, a, w, steps(...e), 1, { key: 'lines|' + qi }), 'Infinitely many');
 });
 
 // ═════════ SCIENCE: reaction energy diagram

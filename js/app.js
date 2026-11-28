@@ -201,8 +201,13 @@ function solutionPanel(q, chosen, { compact = false } = {}) {
   const head = `<div class="fb-h">${chosen === null || chosen === undefined ? '◌ Not answered' : ok ? '✓ Correct!' : '✗ Not quite'}</div>
     <div class="fb-ans"><div><span class="muted small">Correct answer</span><div class="good-t"><b>${LETTERS[q.answer]}.</b> ${show(q.choices[q.answer])}</div></div>
     ${!ok && chosen !== null && chosen !== undefined ? `<div><span class="muted small">Your answer</span><div class="bad-t"><b>${LETTERS[chosen]}.</b> ${show(q.choices[chosen])}</div></div>` : ''}</div>`;
+  // pull "trap" notes out of the explanation into their own Watch-out box
+  const traps = [], body = q.explain.replace(/<p class="trap">([\s\S]*?)<\/p>/g, (_, t) => { { const x = t.replace(/^\s*(Trap|Watch out|Note)\s*:\s*/i, ''); traps.push(x.charAt(0).toUpperCase() + x.slice(1)); } return ''; });
+  const isSteps = /<ol class="steps">/.test(body), ansC = q.choices[q.answer];
+  const final = `<p class="fb-final">So the answer is <b>${LETTERS[q.answer]}${/<svg/.test(ansC) ? '' : '. ' + show(ansC)}</b>${/<svg/.test(ansC) ? ' (the graph shown in that choice)' : ''}.</p>`;
   return `<div class="feedback ${ok ? 'ok' : 'no'}">${head}
-    <div class="fb-sec"><h4>Step-by-step solution</h4>${q.explain}</div>
+    <div class="fb-sec"><h4>${isSteps ? 'How to solve it, step by step' : 'Why this is the answer'}</h4>${body}${final}</div>
+    ${traps.length ? `<div class="fb-sec fb-watch"><h4>⚠ Watch out</h4>${traps.map(t => `<p>${t}</p>`).join('')}</div>` : ''}
     ${choiceNotes(q, chosen)}
     <details class="fb-more" ${ok || compact ? '' : 'open'}><summary>Concept review: ${t.name}</summary>
       <dl class="concept"><dt>What it is</dt><dd>${t.u}</dd><dt>How to spot it</dt><dd>${t.r}</dd><dt>How to answer</dt><dd>${t.a}</dd><dt>Common trap</dt><dd class="trap">${t.t}</dd></dl></details>
@@ -268,9 +273,13 @@ function nextLearnQ(s) {
   if (PASSAGE_TOPICS.has(topic)) {
     const qs = makePassageQuestions(topic, 5, s.used);
     if (!qs.length) { PASSAGES.filter(p => p.topic === topic).forEach(p => p.qs.forEach((_, i) => s.used.delete(p.id + '|' + i))); return nextLearnQ(s); }
-    s.passageQueue = qs.slice(1); return qs[0];
+    s.passageQueue = qs.slice(1); Seen.add(qs); return qs[0];
   }
-  return makeQuestion(topic, s.used);
+  let q = makeQuestion(topic, s.used);
+  for (const t of R.shuffle(s.topics.filter(t => !PASSAGE_TOPICS.has(t)))) { if (q) break; q = makeQuestion(t, s.used); }
+  if (!q) { s.used = new Set(s.qs.slice(-20).map(x => x.key)); q = makeQuestion(topic, s.used); } // everything used: start a new cycle, still avoiding the last 20
+  if (q) Seen.add([q]);
+  return q;
 }
 function startLearn(topics, target, timed) {
   if (!topics.length) return note('Pick at least one topic.');

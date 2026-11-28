@@ -11,19 +11,29 @@ function staticToQ(s) {
   return mc(s.topic, s.q, s.ans, s.wrongs, `<p>${s.exp}</p>`, { key: s.key, passageId: s.passageId || null });
 }
 
+// Questions seen on this device (hashed keys), so new sessions prefer questions you haven't had yet
+function hashKey(s) { let h = 5381, g = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h = (h * 33) ^ c; g = (g * 31) ^ c; } return (h >>> 0).toString(36) + (g >>> 0).toString(36); }
+const Seen = {
+  _s: null, MAX: 5000,
+  load() { if (!this._s) this._s = new Set(Store.get('seen', [])); return this._s; },
+  has(k) { return this.load().has(hashKey(k)); },
+  add(qs) { const s = this.load(); for (const q of qs) { const h = hashKey(q.key); s.delete(h); s.add(h); } let a = [...s]; if (a.length > this.MAX) { a = a.slice(-this.MAX); this._s = new Set(a); } Store.set('seen', a); },
+};
+
+// Never returns a key already in `used`. Prefers questions not seen in earlier sessions; returns null if the topic is exhausted.
 function makeQuestion(topic, used) {
   const stat = STATIC_BY_TOPIC[topic] || [], gens = GEN[topic] || [];
-  for (let tries = 0; tries < 40; tries++) {
-    const fresh = stat.filter(s => !used.has(s.key));
+  for (let tries = 0; tries < 90; tries++) {
+    const avoidSeen = tries < 55, ok = k => !used.has(k) && !(avoidSeen && Seen.has(k));
+    const fresh = stat.filter(s => ok(s.key));
+    if (!fresh.length && !gens.length) { if (avoidSeen) { tries = 54; continue; } return null; }
     let q;
     const pStatic = fresh.length ? (gens.length ? fresh.length / (fresh.length + gens.length * 2) : 1) : 0;
     if (Math.random() < pStatic) q = staticToQ(R.pick(fresh));
-    else if (gens.length) { const gi = Math.floor(Math.random() * gens.length); try { q = gens[gi](); } catch (e) { console.warn('generator failed', topic, e); continue; }
+    else { const gi = Math.floor(Math.random() * gens.length); try { q = gens[gi](); } catch (e) { console.warn('generator failed', topic, e); continue; }
       if (q && !q.lvl && GEN_TIER[topic] && q.topic === topic) q.lvl = GEN_TIER[topic][gi] || 0; }
-    else if (stat.length) q = staticToQ(R.pick(stat));
-    else return null;
-    if (!q || q.answer < 0 || q.choices.length < 3) continue;
-    if (!used.has(q.key) || tries > 30) { used.add(q.key); return q; }
+    if (!q || q.answer < 0 || q.choices.length < 3 || !ok(q.key)) continue;
+    used.add(q.key); return q;
   }
   return null;
 }
@@ -68,6 +78,7 @@ function makeLeveledQuestion(topic, used, level) {
 function makePassageQuestions(topic, n, used, level) {
   const out = [];
   let ps = R.shuffle(PASSAGES.filter(p => p.topic === topic));
+  ps.sort((a, b) => Seen.has(a.id + '|0') - Seen.has(b.id + '|0')); // unseen passages first
   if (level === 'easy' || level === 'hard') { const len = p => p.text.replace(/<[^>]+>/g, '').length; ps.sort((a, b) => level === 'easy' ? len(a) - len(b) : len(b) - len(a)); }
   for (const p of ps) {
     for (let i = 0; i < p.qs.length && out.length < n; i++) {
@@ -102,11 +113,19 @@ function buildTest(scale, level) {
       const sub = sec.id === 'lang' ? TOPIC_BY_ID[topic].sub : 'all';
       const g = groups[sub] = groups[sub] || { normal: [], reading: [] };
       if (PASSAGE_TOPICS.has(topic)) g.reading.push(...makePassageQuestions(topic, c, used, level));
-      else for (let i = 0; i < c; i++) { const q = makeLeveledQuestion(topic, used, level); if (q) g.normal.push(q); }
+      else for (let i = 0; i < c; i++) {
+        let q = makeLeveledQuestion(topic, used, level), into = g;
+        if (!q) for (const t of R.shuffle(Object.keys(BLUEPRINT[sec.id]).filter(t => t !== topic && !PASSAGE_TOPICS.has(t)))) { // topic exhausted: borrow from another topic
+          q = makeLeveledQuestion(t, used, level);
+          if (q) { const s2 = sec.id === 'lang' ? TOPIC_BY_ID[t].sub : 'all'; into = groups[s2] = groups[s2] || { normal: [], reading: [] }; break; }
+        }
+        if (q) into.normal.push(q);
+      }
     }
     const order = sec.id === 'lang' ? ['English', 'Filipino'] : ['all'];
     for (const sub of order) if (groups[sub]) all.push(...R.shuffle(groups[sub].normal), ...groups[sub].reading);
   }
+  Seen.add(all);
   return all;
 }
 
