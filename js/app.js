@@ -205,7 +205,7 @@ function solutionPanel(q, chosen, { compact = false } = {}) {
   // pull "trap" notes out of the explanation into their own Watch-out box
   const traps = [], body = q.explain.replace(/<p class="trap">([\s\S]*?)<\/p>/g, (_, t) => { { const x = t.replace(/^\s*(Trap|Watch out|Note)\s*:\s*/i, ''); traps.push(x.charAt(0).toUpperCase() + x.slice(1)); } return ''; });
   const isSteps = /<ol class="steps">/.test(body), ansC = q.choices[q.answer];
-  const final = `<p class="fb-final">So the answer is <b>${LETTERS[q.answer]}${/<svg/.test(ansC) ? '' : '. ' + show(ansC)}</b>${/<svg/.test(ansC) ? ' (the graph shown in that choice)' : ''}.</p>`;
+  const final = `<p class="fb-final">So the answer is <b>${LETTERS[q.answer]}${/<svg/.test(ansC) ? '' : '. ' + show(ansC)}</b>${/<svg/.test(ansC) ? ' (the picture shown in that choice)' : ''}.</p>`;
   return `<div class="feedback ${ok ? 'ok' : 'no'}">${head}
     <div class="fb-sec"><h4>${isSteps ? 'How to solve it, step by step' : 'Why this is the answer'}</h4>${body}${final}</div>
     ${traps.length ? `<div class="fb-sec fb-watch"><h4>⚠ Watch out</h4>${traps.map(t => `<p>${t}</p>`).join('')}</div>` : ''}
