@@ -123,6 +123,10 @@ label.check { display: flex; align-items: center; gap: .45rem; font-size: .95rem
 .qfig .cv { stroke: var(--brand); stroke-width: 2.4; } .qfig .sol { stroke: var(--brand); stroke-width: 4.5; }
 .qfig .bar { fill: var(--brand); fill-opacity: .55; stroke: var(--brand); stroke-width: 1.2; }
 .qfig .pie { fill: var(--brand); stroke: var(--card); stroke-width: 2; } .qfig .o0 { fill-opacity: .55; } .qfig .o1 { fill-opacity: .38; } .qfig .o2 { fill-opacity: .22; } .qfig .o3 { fill-opacity: .1; }
+/* SASE-style ordering items (gen-sase.js) */
+.sase-list { list-style: none; padding: 0; margin: .7rem 0 .2rem; } .sase-list li { margin: .35rem 0; }
+.sase-words { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .7rem 0 .2rem; }
+.sase-word { display: inline-flex; flex-direction: column; align-items: center; } .sase-word small { color: var(--muted); font-size: .8rem; }
 .figcell.q { font-size: 1.6rem; font-weight: 800; color: var(--muted); } .figcell.mirror { border: none; width: auto; font-size: .85rem; color: var(--muted); }
 .matrix { display: grid; grid-template-columns: repeat(3, 72px); gap: .4rem; margin: .8rem 0 .2rem; }
 
