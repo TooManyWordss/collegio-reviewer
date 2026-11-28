@@ -107,6 +107,22 @@ label.check { display: flex; align-items: center; gap: .45rem; font-size: .95rem
 .fig { color: var(--ink); }
 .figrow { display: flex; gap: .5rem; flex-wrap: wrap; margin: .8rem 0 .2rem; align-items: center; }
 .figcell { width: 72px; height: 72px; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; background: var(--card); }
+/* diagrams and graphs inside questions (gen-figures.js) */
+.qfig { display: block; max-width: 100%; height: auto; margin: .8rem 0 .3rem; color: var(--ink); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.qfig.mini { margin: 0; }
+.qfig text { fill: currentColor; stroke: none; font-size: 12px; text-anchor: middle; dominant-baseline: central; font-family: inherit; }
+.qfig .m, .qfig text.m { font-size: 11px; } .qfig .s text, .qfig text.s { font-size: 9.5px; } .qfig .s text { fill-opacity: .75; }
+.qfig text.it { font-style: italic; } .qfig text.b { font-weight: 700; } .qfig text.en { text-anchor: end; } .qfig text.st { text-anchor: start; }
+.qfig .bg, .qfig .halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.choice .qfig .od, .feedback .qfig .od { fill: var(--bg); }
+.qfig .g { stroke-width: .7; stroke-opacity: .16; } .qfig .ax { stroke-width: 1.4; } .qfig .thin { stroke-width: 1.2; } .qfig .dash { stroke-dasharray: 4 3; }
+.qfig path.b, .qfig rect.b { stroke-width: 2.6; }
+.qfig .sh { fill: currentColor; fill-opacity: .2; } .qfig .sh.ac { fill: var(--brand); fill-opacity: .25; }
+.qfig .od { fill: var(--card); } .qfig .dt { fill: currentColor; stroke-width: 1; }
+.qfig .ac { stroke: var(--brand); } .qfig .dt.ac { fill: var(--brand); }
+.qfig .cv { stroke: var(--brand); stroke-width: 2.4; } .qfig .sol { stroke: var(--brand); stroke-width: 4.5; }
+.qfig .bar { fill: var(--brand); fill-opacity: .55; stroke: var(--brand); stroke-width: 1.2; }
+.qfig .pie { fill: var(--brand); stroke: var(--card); stroke-width: 2; } .qfig .o0 { fill-opacity: .55; } .qfig .o1 { fill-opacity: .38; } .qfig .o2 { fill-opacity: .22; } .qfig .o3 { fill-opacity: .1; }
 .figcell.q { font-size: 1.6rem; font-weight: 800; color: var(--muted); } .figcell.mirror { border: none; width: auto; font-size: .85rem; color: var(--muted); }
 .matrix { display: grid; grid-template-columns: repeat(3, 72px); gap: .4rem; margin: .8rem 0 .2rem; }
 

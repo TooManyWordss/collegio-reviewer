@@ -7,6 +7,8 @@ A free practice site for the Collegio Advance college entrance exam.
 - **Learning Mode**: practise chosen topics with step-by-step solutions.
 - **Progress and study guide**: tracks your weak topics and builds a personal study plan.
 
+- **Figure and graph questions**: shaded-region geometry with exact answers in π and √, angle diagrams, coordinate graphs, number lines, charts and science graphs, drawn as SVG that follows light and dark mode.
+
 Questions are generated fresh each time. Everything runs in the browser, and progress is saved only on your own device.
 
 To run it locally, open `index.html` in any browser.
