@@ -129,6 +129,14 @@ label.check { display: flex; align-items: center; gap: .45rem; font-size: .95rem
 .qfig .cv { stroke: var(--brand); stroke-width: 2.4; } .qfig .sol { stroke: var(--brand); stroke-width: 4.5; }
 .qfig .bar { fill: var(--brand); fill-opacity: .55; stroke: var(--brand); stroke-width: 1.2; }
 .qfig .pie { fill: var(--brand); stroke: var(--card); stroke-width: 2; } .qfig .o0 { fill-opacity: .55; } .qfig .o1 { fill-opacity: .38; } .qfig .o2 { fill-opacity: .22; } .qfig .o3 { fill-opacity: .1; }
+/* My Materials (materials.js) */
+.mat-add label { display: block; margin: .6rem 0 .25rem; }
+.mat-input { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: .6rem .75rem; }
+textarea.mat-input { resize: vertical; min-height: 9rem; line-height: 1.5; } .mat-input:focus { outline: none; border-color: var(--brand); }
+.mat-add .row { margin-top: .7rem; }
+.mat-blank { display: inline-block; min-width: 4.5em; border-bottom: 2px solid currentColor; color: transparent; font-style: normal; }
+.mat-quote { font-style: italic; }
+.btn.danger { color: var(--bad); border-color: var(--bad); }
 /* SASE-style ordering items (gen-sase.js) */
 .sase-list { list-style: none; padding: 0; margin: .7rem 0 .2rem; } .sase-list li { margin: .35rem 0; }
 .sase-words { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .7rem 0 .2rem; }

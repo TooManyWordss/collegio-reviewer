@@ -34,7 +34,7 @@ function importBackup(text) {
 function go(view) { stopTimer(); S.view = view; render(); window.scrollTo(0, 0); }
 function render() {
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.dataset.go === S.view || (S.view.startsWith(a.dataset.go) && a.dataset.go !== 'home')));
-  const v = { home: vHome, test: vSession, learn: vSession, review: vSession, 'learn-setup': vLearnSetup, result: vResult, stats: vStats, guide: vGuide, library: vLibrary }[S.view] || vHome;
+  const v = { home: vHome, test: vSession, learn: vSession, review: vSession, 'learn-setup': vLearnSetup, result: vResult, stats: vStats, guide: vGuide, library: vLibrary, materials: vMaterials }[S.view] || vHome;
   $app().innerHTML = v();
   if (S.view === 'test' || S.view === 'learn' || S.view === 'review') startTimer();
 }
@@ -72,6 +72,7 @@ function vHome() {
       <ul class="ticks"><li>Step-by-step solutions</li><li>Common traps highlighted</li><li>Unlimited new questions</li></ul>
       <button class="btn big alt" data-a="go" data-v="learn-setup">Choose topics</button>
       ${weak.length ? `<button class="btn ghost" data-a="learn-weak">Practice my ${weak.length} weakest topics</button>` : ''}
+      <button class="btn ghost" data-a="go" data-v="materials">📄 Make questions from my own notes</button>
     </div>
   </div>
   <div class="card mode review-card">
